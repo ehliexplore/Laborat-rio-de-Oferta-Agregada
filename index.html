@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Laboratório de Oferta Agregada e Curva de Phillips</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f1f3ee;--panel:#fff;--ink:#1a2430;--mute:#58655f;--line:#d3d9d0;--acc:#1f5a4a;--accT:#fff;--c1:#2f5fc4;--c2:#a8421f;--c3:#8a6a00;--ok:#0b7a4b;--bad:#b3261e;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1815;--panel:#15231f;--ink:#e5eee9;--mute:#9db1a8;--line:#27403a;--acc:#6fd3b3;--accT:#0e1815;--c1:#8fb0ff;--c2:#ff9b78;--c3:#f0c85a;--ok:#5fd29b;--bad:#ff8f86;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1815;--panel:#15231f;--ink:#e5eee9;--mute:#9db1a8;--line:#27403a;--acc:#6fd3b3;--accT:#0e1815;--c1:#8fb0ff;--c2:#ff9b78;--c3:#f0c85a;--ok:#5fd29b;--bad:#ff8f86;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 "Instrument Sans",system-ui,sans-serif}
+h1,h2,h3{font-family:Newsreader,Georgia,serif;line-height:1.15;margin:0 0 .5em}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+header{border-bottom:1px solid var(--line);background:var(--panel)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px}
+.brand{font:700 1.25rem Newsreader,Georgia,serif}
+nav{display:flex;gap:16px;font-size:.95rem}nav a{color:var(--mute);text-decoration:none}nav a:hover{color:var(--acc)}
+button{font:inherit;cursor:pointer;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#theme{border:1px solid var(--line);background:var(--bg);border-radius:20px;padding:6px 14px;font-size:.9rem}
+.hero{padding:44px 0 20px}.hero h1{font-size:clamp(2rem,5vw,3.3rem);max-width:20ch}.hero p{max-width:62ch;color:var(--mute);font-size:1.1rem}
+.tabs{display:flex;gap:8px;margin:0 0 16px;flex-wrap:wrap}
+.tabs button{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:9px 16px;font-weight:500}
+.tabs button[aria-pressed="true"]{background:var(--acc);color:var(--accT);border-color:var(--acc)}
+.lab{display:grid;grid-template-columns:320px 1fr;gap:20px;align-items:start}
+@media(max-width:860px){.lab{grid-template-columns:1fr}nav{display:none}.ctl{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}.ctl .hint,.ctl>div{grid-column:auto}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+.ctl h3{font-size:1.05rem;margin:14px 0 6px}.ctl h3:first-child{margin-top:0}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{flex:1;border:0;background:transparent;padding:8px 6px;font-size:.9rem}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--acc);color:var(--accT);font-weight:600}
+select{width:100%;padding:9px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit}
+input[type=range]{width:100%;accent-color:var(--acc)}
+.hint{font-size:.85rem;color:var(--mute);margin:6px 0 0}
+[hidden]{display:none!important}
+svg{width:100%;height:auto;display:block}
+.ax{stroke:var(--mute);stroke-width:1.5}.gr{stroke:var(--line);stroke-width:1}
+.cv{stroke-width:3.5;stroke-linecap:round;fill:none}.gh{stroke-width:2;stroke-dasharray:6 6;opacity:.45}.dsh{stroke-dasharray:3 6}
+.lbl{font:600 15px "Instrument Sans",sans-serif;paint-order:stroke;stroke:var(--panel);stroke-width:5px;stroke-linejoin:round}
+.tl{font-size:19px;font-weight:700}
+.hit{stroke:transparent;stroke-width:18;pointer-events:all;cursor:pointer;fill:none}
+.hr{fill:transparent;pointer-events:all;cursor:pointer}
+.pt{fill:var(--ink);stroke:var(--panel);stroke-width:2}.pn{font:700 14px "Instrument Sans";fill:var(--ink);pointer-events:none}
+.dim{opacity:.2}.on .cv{stroke-width:7}
+[data-id]{transition:opacity .2s}
+#cc{position:relative}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.lg{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:8px;padding:5px 10px;font-size:.88rem;background:var(--bg)}
+.lg i{width:18px;height:4px;border-radius:2px}.lg.on{border-color:var(--acc);background:var(--panel)}
+#tip{position:absolute;z-index:5;max-width:280px;background:var(--ink);color:var(--bg);padding:10px 12px;border-radius:8px;font-size:.86rem;line-height:1.45;pointer-events:none;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+.stepper{display:flex;gap:8px;margin:12px 0}.stepper button{flex:1;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:8px}
+.stepper button[aria-pressed="true"]{background:var(--acc);color:var(--accT);border-color:var(--acc);font-weight:600}
+#steps{margin:0;padding-left:20px}#steps li{margin:4px 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.chip{border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-size:.92rem;background:var(--bg)}
+section{padding:40px 0 8px}section>h2{font-size:1.9rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+.grid .card h3{font-size:1.2rem}.grid p,.grid li{color:var(--mute);margin:.3em 0}.grid ul{padding-left:18px;margin:0}
+table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line)}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left}th{font-family:Newsreader,Georgia,serif}.tw{overflow-x:auto}
+footer{padding:36px 0;color:var(--mute);font-size:.9rem}
+@media(max-width:560px){.wrap{padding:0 14px}.ctl{grid-template-columns:1fr!important}.card{padding:14px}.lbl{font-size:22px}.tl{font-size:26px}.pn{font-size:22px}.stepper{flex-direction:column}.hero{padding:28px 0 14px}.lg{font-size:.8rem}header .wrap{padding:10px 14px}.brand{font-size:1.05rem}#tip{max-width:230px}}
+@media(prefers-reduced-motion:reduce){[data-id]{transition:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><span class="brand">Laboratório de Oferta Agregada</span>
+<nav><a href="#lab">Simulador</a><a href="#teoria">Teoria</a><a href="#resumo">Resumo</a></nav>
+<button id="theme" aria-label="Alternar tema claro e escuro">Modo escuro</button></div></header>
+<main class="wrap">
+<div class="hero"><h1>Preços, produto, inflação e desemprego</h1>
+<p>Explore o modelo OA-DA e a curva de Phillips. Mude a política, as expectativas e a credibilidade, e percorra as etapas do curto ao longo prazo.</p></div>
+<div class="tabs" role="group" aria-label="Modelo"><button data-t="oa">Modelo OA-DA</button><button data-t="ph">Curva de Phillips</button></div>
+<div class="lab" id="lab">
+<div class="card ctl">
+<div data-p="oa"><h3>Política sobre a demanda</h3>
+<select id="pol" aria-label="Política"><option value="+">Expansão monetária ou fiscal (DA para a direita)</option><option value="-">Contração monetária ou fiscal (DA para a esquerda)</option></select>
+<h3>Os agentes...</h3>
+<div class="seg" data-k="mode"><button data-v="sur">Se surpreendem</button><button data-v="ant">Antecipam</button></div>
+<p class="hint">Na surpresa, Pe só se ajusta depois. Antecipada e crível, Pe já sobe junto com a DA.</p></div>
+<div data-p="ph"><h3>Expectativas de inflação</h3>
+<div class="seg" data-k="exp"><button data-v="ad">Adaptativas</button><button data-v="ra">Racionais e críveis</button></div>
+<h3>Meta de inflação: <output id="oT"></output></h3><input type="range" id="rT" min="0" max="13" step="1" aria-label="Meta de inflação">
+<h3>Sensibilidade β: <output id="oB"></output></h3><input type="range" id="rB" min="0.6" max="1.5" step="0.1" aria-label="Parâmetro beta">
+<p class="hint">Ponto inicial: inflação passada de 10% e desemprego natural de 6%.</p></div>
+</div>
+<div class="card" id="cc"><div class="legend" id="legend"></div><div id="tip" role="status" hidden></div>
+<svg id="svg" viewBox="0 0 600 420" role="img" aria-label="Gráfico do modelo selecionado"><g id="grid"></g><rect class="hr" data-k="bg" x="50" y="15" width="530" height="365" style="cursor:crosshair"/>
+<line class="ax" x1="50" y1="380" x2="580" y2="380"/><line class="ax" x1="50" y1="380" x2="50" y2="15"/>
+<rect class="hr" data-k="X" x="50" y="376" width="530" height="40"/><rect class="hr" data-k="Y" x="0" y="15" width="54" height="365"/>
+<text class="lbl" id="xl" x="580" y="408" text-anchor="end" fill="currentColor"></text><text class="lbl" id="yl" x="8" y="22" fill="currentColor"></text>
+<g id="dat"></g></svg>
+<div class="stepper" role="group" aria-label="Etapas"><button data-s="0">Equilíbrio inicial</button><button data-s="1">Curto prazo</button><button data-s="2">Longo prazo</button></div>
+<ol id="steps"></ol><div class="chips" id="chips"></div></div></div>
+
+<section id="teoria"><h2>O que você precisa saber</h2><div class="grid">
+<div class="card"><h3>Oferta agregada de curto prazo</h3><p>Y = Ȳ + α(P − Pe), com α &gt; 0. O produto se afasta do natural quando o nível de preços se afasta do esperado.</p><ul><li>Se Pe sobe, a OA sobe.</li><li>No longo prazo, a OA é vertical em Ȳ.</li></ul></div>
+<div class="card"><h3>Preços rígidos</h3><p>Uma fração s das empresas fixa preços com base em Pe; as demais ajustam preços livremente. A inclinação depende de a(1 − s)/s: quanto menor s, mais inclinada a OA.</p></div>
+<div class="card"><h3>Informação imperfeita</h3><p>Modelo de Lucas: o produtor só vê o preço do seu bem e confunde alta do preço geral com alta do preço relativo, por isso produz mais.</p></div>
+<div class="card"><h3>Neutralidade da moeda</h3><ul><li>Curto prazo: política surpresa afeta o produto.</li><li>Longo prazo: só o nível de preços muda.</li><li>Política antecipada: nem o produto muda.</li></ul></div>
+<div class="card"><h3>Curva de Phillips</h3><p>π = πe − β(u − uₙ) + v. Desemprego abaixo do natural gera inflação de demanda; choques v geram inflação de custos.</p><ul><li>Expectativas adaptativas: πe = π₋₁ (inércia).</li><li>uₙ é a NAIRU.</li></ul></div>
+<div class="card"><h3>Taxa de sacrifício</h3><p>É o desemprego cíclico acumulado dividido pela queda da inflação. Com expectativas adaptativas e uma só etapa, vale 1/β.</p><ul><li>Racionais com credibilidade: desinflação sem custo (taxa zero).</li></ul></div>
+</div></section>
+<section id="resumo"><h2>Resumo comparativo</h2><div class="tw"><table>
+<tr><th>Situação</th><th>Produto</th><th>Preços</th></tr>
+<tr><td>Expansão surpresa, curto prazo</td><td>Acima de Ȳ</td><td>Sobem</td></tr>
+<tr><td>Expansão surpresa, longo prazo</td><td>Volta a Ȳ</td><td>Mais altos</td></tr>
+<tr><td>Expansão antecipada</td><td>Permanece em Ȳ</td><td>Sobem de imediato</td></tr></table></div></section>
+</main>
+<footer><div class="wrap">Material de estudo baseado nas aulas de Teoria Macroeconômica. Gráficos esquemáticos.</div></footer>
+<script>
+const $=id=>document.getElementById(id),S={tab:'oa',st:0,pol:'+',mode:'sur',exp:'ad',beta:.8,tgt:4};let M;
+const root=document.documentElement;
+function theme(t){root.setAttribute('data-theme',t);$('theme').textContent=t==='dark'?'Modo claro':'Modo escuro';try{localStorage.setItem('t2',t)}catch(e){}}
+let t0;try{t0=localStorage.getItem('t2')}catch(e){}
+theme(t0||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'));
+$('theme').onclick=()=>theme(root.getAttribute('data-theme')==='dark'?'light':'dark');
+const sx=v=>50+(v-M.xr[0])/(M.xr[1]-M.xr[0])*530,sy=v=>380-(v-M.yr[0])/(M.yr[1]-M.yr[0])*365;
+function seg(f,x0,x1,yr){const a=[x0,f(x0)],b=[x1,f(x1)],d=b[1]-a[1];let t0=0,t1=1;if(d){const p=(yr[0]-a[1])/d,q=(yr[1]-a[1])/d;t0=Math.max(0,Math.min(p,q));t1=Math.min(1,Math.max(p,q))}const g=t=>[a[0]+t*(b[0]-a[0]),a[1]+t*d];return[g(t0),g(t1)]}
+const dir=d=>Math.abs(d)<.5?'não se moveu':d>0?'foi para a direita':'foi para a esquerda';
+function oa(){const e=S.pol==='+',s=e?1:-1,sur=S.mode==='sur',sD=20*s,uF=16*s,st=S.st,dS=st>=1?sD:0,uS=sur?(st>=2?uF:0):(st>=1?uF:0);
+ const DA=k=>x=>50-.8*(x-50-k),OA=u=>x=>50+.9*(x-50)+u,yr=[0,100],xr=[0,100],L=[];
+ const ln=(id,col,f,lab,tip,gh)=>{const[a,b]=seg(f,0,100,yr);L.push({id,col,a,b,lab,tip,gh})};
+ if(dS||uS){ln('DA','c1',DA(0),'',['DA original','Posição inicial da demanda agregada.'],1);ln('OA','c2',OA(0),'',['OA original','Posição inicial da oferta de curto prazo.'],1)}
+ ln('DA','c1',DA(dS),'DA',['Curva DA · demanda agregada','Combinações de P e Y com os mercados de bens e de moeda em equilíbrio (vem do IS-LM). Política expansionista a desloca para a direita; contracionista, para a esquerda. Nesta etapa, '+dir(dS)+'.']);
+ ln('OA','c2',OA(uS),'OA',['Curva OA · oferta de curto prazo','Y = Ȳ + α(P − Pe). Inclinação positiva: preço acima do esperado eleva o produto. Se Pe sobe, a curva sobe. Nesta etapa, '+(uS>0?'subiu':uS<0?'desceu':'não se moveu')+'.']);
+ L.push({id:'LP',col:'c3',a:[50,0],b:[50,100],lab:'OA longo prazo',tip:['OA de longo prazo','Vertical no produto natural Ȳ, definido pelos fatores de produção. Aqui, P = Pe.']});
+ const P=[{n:'A',x:50,y:50,tip:['Ponto A · equilíbrio inicial','P = Pe e Y = Ȳ: economia em equilíbrio de longo prazo.']}];
+ const xb=50+(.8*dS-uS)/1.7,yb=50+.9*(xb-50)+uS;
+ if(st>=1)P.push({n:'B',x:xb,y:yb,tip:sur?['Ponto B · curto prazo','Surpresa: P'+(e?' sobe acima de Pe e Y fica acima de Ȳ':' cai abaixo de Pe e Y fica abaixo de Ȳ')+'. A moeda não é neutra.']:['Ponto B · antecipação','Pe já se ajustou: Y permanece em Ȳ e só P muda.']});
+ if(st>=2&&sur)P.push({n:'C',x:50,y:50+uF,tip:['Ponto C · longo prazo','Pe se ajusta, a OA se desloca e Y volta a Ȳ, com preços '+(e?'mais altos':'mais baixos')+': neutralidade da moeda.']});
+ const W=e?['direita','sobe','acima','mais altos','abaixo do natural']:['esquerda','cai','abaixo','mais baixos','acima do natural'];
+ const steps=['A economia parte de A: P = Pe e Y = Ȳ.',sur?`${e?'Expansão':'Contração'} inesperada: a DA vai para a ${W[0]}. O preço ${W[1]} e fica ${W[2]} de Pe; o produto fica ${W[2]} de Ȳ (ponto B).`:`Política anunciada e crível: Pe já ${W[1]} junto com a DA, e as duas curvas se deslocam juntas.`,sur?`Os agentes revisam Pe e a OA se desloca até Y voltar a Ȳ (ponto C), com preços ${W[3]}.`:'O produto fica em Ȳ e só os preços mudam: política antecipada é neutra mesmo no curto prazo.'];
+ return{xr,yr,xl:'Y (produto)',yl:'P (preços)',L,P,steps,
+ leg:[['c1','DA','demanda agregada',dS],['c2','OA','oferta de curto prazo',uS]].map(([c,k,t,d])=>[c,k,`${t}, ${k==='OA'?(uS>0?'subiu':uS<0?'desceu':'não se moveu'):dir(dS)}`]).concat([['c3','OA-LP','oferta de longo prazo, vertical em Ȳ']]),
+ chips:[['Produto no curto prazo',sur?`${W[2]} de Ȳ`:'igual a Ȳ'],['Produto no longo prazo','igual a Ȳ'],['Preços no longo prazo',W[3]],['Desemprego no curto prazo',sur?W[4]:'natural']],
+ ax:[['Eixo horizontal: produto (Y)','Quantidade ofertada. Ȳ é o produto natural, no pleno emprego.'],['Eixo vertical: nível de preços (P)','Nível geral de preços. Pe é o nível que os agentes esperavam.']],
+ bg:(x,y)=>['Esta região do gráfico',`Y ${x>50?'acima':'abaixo'} de Ȳ: desemprego ${x>50?'abaixo':'acima'} do natural. P ${y>50+.9*(x-50)+uS?'acima da OA atual: preço maior que o esperado para esse Y':'abaixo da OA atual'}.`]}}
+function ph(){const b=S.beta,t=S.tgt,ad=S.exp==='ad',st=S.st,pe1=ad?10:t,u1=6+(pe1-t)/b,yr=[-2,14],xr=[0,24],L=[];
+ const cp=pe=>u=>pe-b*(u-6),ln=(id,col,f,lab,tip,gh)=>{const[a,c]=seg(f,0,24,yr);L.push({id,col,a,b:c,lab,tip,gh})};
+ const n1=!ad&&st>=1||st>=2;
+ ln('C0','c1',cp(10),'CP (πe = 10%)',['Curva de Phillips com πe = 10%','π = πe − β(u − uₙ). Inclinação −β: no curto prazo há troca entre inflação e desemprego. Aqui a inflação esperada é 10%.'],n1);
+ if(n1)ln('C1','c2',cp(t),`CP (πe = ${t}%)`,['Curva de Phillips deslocada',`Com πe = ${t}%, a curva inteira desce (ou sobe) e passa por uₙ com π = ${t}%.`]);
+ L.push({id:'NA',col:'c3',a:[6,-2],b:[6,14],lab:'uₙ (NAIRU)',tip:['Taxa natural de desemprego (NAIRU)','Desemprego que não acelera a inflação. No longo prazo π = πe e a curva é vertical aqui.'],dsh:1});
+ const P=[{n:'A',x:6,y:10,tip:['Ponto A · inicial','π = πe = 10% e u = uₙ = 6%.']}];
+ if(st>=1)P.push({n:'B',x:u1,y:t,tip:ad?['Ponto B · curto prazo',`Os agentes ainda esperam 10%: para chegar a ${t}%, o desemprego vai a ${u1.toFixed(1)}%.`]:['Ponto B · com credibilidade',`Os agentes esperam ${t}% de imediato: a inflação cai sem desemprego cíclico.`]});
+ if(st>=2&&ad)P.push({n:'C',x:6,y:t,tip:['Ponto C · longo prazo',`A expectativa converge para ${t}%, a curva se desloca e u volta a 6%.`]});
+ const q=10-t,sac=q>0?((u1-6)/q).toFixed(2):'—';
+ return{xr,yr,xl:'u (desemprego, %)',yl:'π (inflação, %)',L,P,
+ steps:['Ponto A: inflação passada de 10% e desemprego natural de 6%.',ad?`O governo mira ${t}%, mas os agentes esperam 10% (adaptativas). O desemprego sobe a ${u1.toFixed(1)}% (ponto B): cada ponto de inflação a menos custa 1/β = ${(1/b).toFixed(2)} ponto de desemprego cíclico.`:`Com credibilidade, a expectativa cai para ${t}% de imediato e a curva se desloca de uma vez (ponto B).`,ad?'Depois a expectativa se ajusta, a curva desce e o desemprego volta a 6% (ponto C): no longo prazo a curva é vertical.':'A desinflação não gera desemprego cíclico: taxa de sacrifício zero.'],
+ leg:[['c1','CP','πe = 10%'],['c2','CP deslocada',`πe = ${t}%`],['c3','uₙ','NAIRU, 6%']].slice(0,n1?3:1).concat(n1?[]:[['c3','uₙ','NAIRU, 6%']]).map(a=>[a[0],a[1],a[1]==='uₙ'?'taxa natural de desemprego':a[2]==='NAIRU, 6%'?'':'curva com '+a[2]]),
+ chips:[['Desemprego em B',u1.toFixed(1)+'%'],['Desemprego cíclico',(u1-6).toFixed(1)+' p.p.'],['Variação da inflação',(t-10)+' p.p.'],['Taxa de sacrifício',sac]],
+ ax:[['Eixo horizontal: desemprego (u)','Taxa de desemprego. A diferença para uₙ é o desemprego cíclico.'],['Eixo vertical: inflação (π)','Taxa de inflação efetiva.']],
+ bg:(x,y)=>['Leitura aproximada',`u ≈ ${x.toFixed(1)}%, π ≈ ${y.toFixed(1)}%. ${x>6?'Desemprego acima do natural: pressão para a inflação cair.':'Desemprego abaixo do natural: pressão para a inflação subir.'}`]}}
+function render(){
+ M=S.tab==='oa'?oa():ph();
+ document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===S.tab));
+ document.querySelectorAll('[data-p]').forEach(d=>d.hidden=d.dataset.p!==S.tab);
+ document.querySelectorAll('.seg').forEach(s=>s.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',S[s.dataset.k]===b.dataset.v)));
+ document.querySelectorAll('.stepper button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.s===S.st));
+ $('xl').textContent=M.xl;$('yl').textContent=M.yl;$('oT').textContent=S.tgt+'%';$('oB').textContent=S.beta.toFixed(1);
+ let g='';for(let i=0;i<=4;i++){const x=50+i*132.5,y=380-i*91.25;g+=`<line class="gr" x1="${x}" y1="15" x2="${x}" y2="380"/><line class="gr" x1="50" y1="${y}" x2="580" y2="${y}"/>`}$('grid').innerHTML=g;
+ const cl=(v,a,b)=>Math.min(b,Math.max(a,v));let h='';
+ M.L.forEach((l,i)=>{const x1=sx(l.a[0]),y1=sy(l.a[1]),x2=sx(l.b[0]),y2=sy(l.b[1]);
+  h+=`<g data-id="${l.id}"><line class="cv${l.gh?' gh':''}${l.dsh?' dsh':''}" stroke="var(--${l.col})" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/><line class="hit" data-k="L${i}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
+  if(l.lab&&!l.gh){const t=l.id==='LP'||l.id==='NA'?.93:.88;h+=`<text class="lbl tl" style="fill:var(--${l.col})" x="${cl(x1+(x2-x1)*t+8,56,500)}" y="${cl(y1+(y2-y1)*t-8,34,372)}">${l.lab}</text>`}h+='</g>'});
+ M.P.forEach((p,i)=>{const x=sx(p.x),y=sy(p.y);h+=`<circle class="pt" cx="${x}" cy="${y}" r="6"/><text class="pn" x="${x+9}" y="${y+20}">${p.n}</text><circle class="hr" data-k="P${i}" cx="${x}" cy="${y}" r="16"/>`});
+ $('dat').innerHTML=h;
+ $('legend').innerHTML=M.leg.filter(a=>a[2]!=='').map(([c,k,t])=>`<span class="lg" data-id="${k==='OA-LP'?'LP':k==='uₙ'?'NA':k==='CP'?'C0':k==='CP deslocada'?'C1':k}"><i style="background:var(--${c})"></i><b>${k}</b> ${t}</span>`).join('')+'<span class="hint" style="margin:0;align-self:center">Tracejada: posição original. Passe o mouse sobre os elementos.</span>';
+ $('steps').innerHTML=M.steps.slice(0,S.st+1).map(t=>`<li>${t}</li>`).join('');
+ $('chips').innerHTML=M.chips.map(([a,b])=>`<span class="chip">${a}: <b>${b}</b></span>`).join('')}
+function focus(id){document.querySelectorAll('#dat [data-id]').forEach(e=>e.classList.toggle('dim',!!id&&e.dataset.id!==id));document.querySelectorAll('.lg').forEach(l=>l.classList.toggle('on',l.dataset.id===id))}
+function hide(){$('tip').hidden=true;focus(null)}
+function hover(e){const el=e.target.closest&&e.target.closest('[data-k]');if(!el||!M)return hide();const k=el.dataset.k;let r,id=null;
+ if(k[0]==='L'){const l=M.L[+k.slice(1)];r=l.tip;id=l.id}else if(k[0]==='P')r=M.P[+k.slice(1)].tip;else if(k==='X')r=M.ax[0];else if(k==='Y')r=M.ax[1];
+ else{const sv=$('svg'),pt=sv.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(sv.getScreenCTM().inverse());r=M.bg(M.xr[0]+(q.x-50)/530*(M.xr[1]-M.xr[0]),M.yr[0]+(380-q.y)/365*(M.yr[1]-M.yr[0]))}
+ focus(id);const T=$('tip');T.hidden=false;T.innerHTML=`<b>${r[0]}</b><br>${r[1]}`;const b=$('cc').getBoundingClientRect(),w=T.offsetWidth,hh=T.offsetHeight;let x=e.clientX-b.left+14,y=e.clientY-b.top+14;if(x+w>b.width-8)x=Math.max(8,e.clientX-b.left-w-14);if(y+hh>b.height-8)y=Math.max(8,e.clientY-b.top-hh-14);T.style.left=x+'px';T.style.top=y+'px'}
+const sv=$('svg');['pointermove','pointerdown'].forEach(n=>sv.addEventListener(n,hover));sv.addEventListener('pointerleave',hide);
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('#cc'))hide()});
+$('legend').addEventListener('pointerover',e=>{const l=e.target.closest('.lg');if(l)focus(l.dataset.id)});$('legend').addEventListener('pointerleave',()=>focus(null));
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;S.st=0;render()});
+document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{S[b.parentNode.dataset.k]=b.dataset.v;S.st=0;render();if(innerWidth<860)$('cc').scrollIntoView({block:'nearest',behavior:'smooth'})});
+document.querySelectorAll('.stepper button').forEach(b=>b.onclick=()=>{S.st=+b.dataset.s;render()});
+$('pol').onchange=e=>{S.pol=e.target.value;S.st=0;render()};
+$('rT').value=S.tgt;$('rB').value=S.beta;
+$('rT').oninput=e=>{S.tgt=+e.target.value;render()};$('rB').oninput=e=>{S.beta=+e.target.value;render()};
+render();
+</script>
+</body></html>
